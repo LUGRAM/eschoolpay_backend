@@ -13,6 +13,7 @@ return new class extends Migration
     {
         Schema::create('ecoles', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('user_id')->nullable()->constrained()->cascadeOnDelete();
             $table->string('nom');
             $table->string('telephone')->nullable();
             $table->string('email')->nullable();

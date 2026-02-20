@@ -19,7 +19,9 @@ return new class extends Migration
             $table->date('date_naissance');
             $table->enum('sexe', ['M', 'F']);
             $table->string('photo')->nullable();
-            $table->foreignId('parent_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('parent_profile_id')
+                ->constrained('parent_profiles')
+                ->cascadeOnDelete();
             $table->timestamps();
         });
     }

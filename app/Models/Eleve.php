@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+
 
 class Eleve extends Model
 {
@@ -15,16 +17,16 @@ class Eleve extends Model
         'date_naissance',
         'sexe',
         'photo',
-        'parent_id',
+        'parent_model_id',
     ];
 
     protected $casts = [
         'date_naissance' => 'date',
     ];
 
-    public function parent()
+    public function parentProfile()
     {
-        return $this->belongsTo(ParentModel::class);
+        return $this->belongsTo(ParentProfile::class);
     }
 
     public function inscriptions()

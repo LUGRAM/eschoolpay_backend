@@ -2,55 +2,67 @@
 
 namespace App\Filament\Resources;
 
-use App\Filament\Resources\NiveauResource\Pages;
-use App\Filament\Resources\NiveauResource\RelationManagers;
 use App\Models\Niveau;
-use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
-use Filament\Tables;
 use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
+
+use Filament\Forms\Components\TextInput;
+
+use Filament\Tables\Columns\TextColumn;
+
+use Filament\Tables\Actions\EditAction;
+use Filament\Tables\Actions\DeleteAction;
+use Filament\Tables\Actions\BulkActionGroup;
+use Filament\Tables\Actions\DeleteBulkAction;
+
+use App\Filament\Resources\NiveauResource\Pages;
 
 class NiveauResource extends Resource
 {
     protected static ?string $model = Niveau::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
+    protected static ?string $navigationIcon = 'heroicon-o-academic-cap';
+    protected static ?string $navigationLabel = 'Niveaux';
+    protected static ?string $pluralModelLabel = 'Niveaux';
+    protected static ?string $modelLabel = 'Niveau';
+    protected static ?string $navigationGroup = 'Gestion Académique';
 
     public static function form(Form $form): Form
     {
-        return $form
-            ->schema([
-                //
-            ]);
+        return $form->schema([
+
+            TextInput::make('nom')
+                ->required()
+                ->maxLength(100),
+
+        ]);
     }
 
     public static function table(Table $table): Table
     {
         return $table
+            ->defaultSort('nom')
             ->columns([
-                //
-            ])
-            ->filters([
-                //
+
+                TextColumn::make('nom')
+                    ->searchable()
+                    ->sortable(),
+
+                TextColumn::make('classes_count')
+                    ->counts('classes')
+                    ->label('Nombre de classes'),
+
             ])
             ->actions([
-                Tables\Actions\EditAction::make(),
+                EditAction::make(),
+                DeleteAction::make(),
             ])
             ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ]);
-    }
-
-    public static function getRelations(): array
-    {
-        return [
-            //
-        ];
     }
 
     public static function getPages(): array

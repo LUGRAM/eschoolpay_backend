@@ -2,46 +2,74 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\Http\Controllers\Controller;
 use App\Models\Eleve;
 use Illuminate\Http\Request;
+use App\Http\Controllers\Controller;
+use App\Http\Resources\EleveResource;
 
 class EleveController extends Controller
 {
     public function index()
     {
-        return Eleve::with('parent')->get();
+        return EleveResource::collection(
+            Eleve::with('parentModel')
+                ->orderBy('nom')
+                ->get()
+        );
+    }
+
+    public function show($id)
+    {
+        return new EleveResource(
+            Eleve::with('parentModel')
+                ->findOrFail($id)
+        );
     }
 
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'matricule' => 'required|unique:eleves',
-            'nom' => 'required',
-            'prenom' => 'required',
+        $request->validate([
+            'matricule' => 'required|string|max:50|unique:eleves',
+            'nom' => 'required|string|max:100',
+            'prenom' => 'required|string|max:100',
             'date_naissance' => 'required|date',
-            'sexe' => 'required',
-            'parent_id' => 'required|exists:parents,id',
+            'sexe' => 'required|in:M,F',
+            'parent_model_id' => 'required|exists:parent_models,id',
         ]);
 
-        return Eleve::create($validated);
+        $eleve = Eleve::create($request->all());
+
+        return new EleveResource(
+            $eleve->load('parentModel')
+        );
     }
 
-    public function show(Eleve $eleve)
+    public function update(Request $request, $id)
     {
-        return $eleve->load('parent', 'inscriptions');
-    }
+        $eleve = Eleve::findOrFail($id);
 
-    public function update(Request $request, Eleve $eleve)
-    {
+        $request->validate([
+            'matricule' => 'sometimes|string|max:50|unique:eleves,matricule,' . $eleve->id,
+            'nom' => 'sometimes|string|max:100',
+            'prenom' => 'sometimes|string|max:100',
+            'date_naissance' => 'sometimes|date',
+            'sexe' => 'sometimes|in:M,F',
+            'parent_model_id' => 'sometimes|exists:parent_models,id',
+        ]);
+
         $eleve->update($request->all());
-        return $eleve;
+
+        return new EleveResource(
+            $eleve->load('parentModel')
+        );
     }
 
-    public function destroy(Eleve $eleve)
+    public function destroy($id)
     {
-        $eleve->delete();
-        return response()->noContent();
+        Eleve::findOrFail($id)->delete();
+
+        return response()->json([
+            'message' => 'Élève supprimé avec succès'
+        ]);
     }
 }
-
