@@ -1,5 +1,5 @@
 <?php
-//routes api.php
+
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\AnneeScolaireController;
@@ -9,35 +9,81 @@ use App\Http\Controllers\Api\EleveController;
 use App\Http\Controllers\Api\InscriptionController;
 use App\Http\Controllers\Api\ParentProfileController;
 
+/*
+|--------------------------------------------------------------------------
+| Routes publiques 
+|--------------------------------------------------------------------------
+*/
 
+    Route::post('/register', [AuthController::class, 'register']);
+    Route::post('/login', [AuthController::class, 'login']);
 
+/*
+|--------------------------------------------------------------------------
+| Routes protégées (JWT / Passport)
+|--------------------------------------------------------------------------
+*/
 
 Route::middleware('auth:api')->group(function () {
-    
+
+    // Auth utilisateur connecté
     Route::get('/me', [AuthController::class, 'me']);
     Route::post('/logout', [AuthController::class, 'logout']);
 
-    // Routes pour les années scolaires
-    Route::apiResource('annees', AnneeScolaireController::class);
+    /*
+    |--------------------------------------------------------------------------
+    | Années scolaires
+    |--------------------------------------------------------------------------
+    */
     Route::get('annees/actives', [AnneeScolaireController::class, 'actives']);
+    Route::apiResource('annees', AnneeScolaireController::class);
 
-    // Routes pour les écoles
+    /*
+    |--------------------------------------------------------------------------
+    | Écoles
+    |--------------------------------------------------------------------------
+    */
     Route::apiResource('ecoles', EcoleController::class);
 
-    // Routes pour les classes
-    Route::apiResource('classes', ClasseController::class);
+    /*
+    |--------------------------------------------------------------------------
+    | Classes
+    |--------------------------------------------------------------------------
+    */
     Route::get('ecoles/{id}/classes', [ClasseController::class, 'byEcole']);
+    Route::apiResource('classes', ClasseController::class);
 
-    // Routes pour les élèves
+    /*
+    |--------------------------------------------------------------------------
+    | Élèves
+    |--------------------------------------------------------------------------
+    */
     Route::apiResource('eleves', EleveController::class);
 
-    // Routes pour les inscriptions
-    Route::apiResource('inscriptions', InscriptionController::class);
+    /*
+    |--------------------------------------------------------------------------
+    | Inscriptions
+    |--------------------------------------------------------------------------
+    */
     Route::get('eleves/{id}/inscriptions', [InscriptionController::class, 'byEleve']);
+    Route::apiResource('inscriptions', InscriptionController::class);
 
-    // Routes pour les parents
-    Route::get('/parent/profile', [ParentProfileController::class, 'show']);
-    Route::put('/parent/profile', [ParentProfileController::class, 'update']);
+    /*
+    |--------------------------------------------------------------------------
+    | Profil parent
+    |--------------------------------------------------------------------------
+    */
+    Route::get('parent/profile', [ParentProfileController::class, 'show']);
+    Route::put('parent/profile', [ParentProfileController::class, 'update']);
+
+});
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Api restantes à implémenter
+    |--------------------------------------------------------------------------
+    */    
 
     /*
     Route::apiResource('paiements', PaiementController::class);
@@ -45,6 +91,3 @@ Route::middleware('auth:api')->group(function () {
     Route::apiResource('frais-mensuels', FraisMensuelController::class);
     Route::apiResource('transports', TransportController::class);
 */
-});
-
-

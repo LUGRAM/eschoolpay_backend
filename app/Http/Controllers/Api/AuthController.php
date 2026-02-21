@@ -8,7 +8,8 @@ use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Hash;
 use App\Http\Resources\UserResource;
 use Illuminate\Http\JsonResponse;
-
+use Illuminate\Validation\Rule;
+use Illuminate\Support\Str;
 
 
 class AuthController extends Controller
@@ -16,19 +17,25 @@ class AuthController extends Controller
     public function register(Request $request)
     {
         $request->validate([
-            'name'     => 'required|string',
-            'phone'    => 'required|string|unique:users',
-            'password' => 'required|min:6',
-        ]);
+            'phone' => [
+                'required',
+                'string',
+                'min:9',
+                'max:12',
+                Rule::unique('users', 'phone'),
+            ],
+       ]);
+        
+       $generatedPassword = Str::random(8);
 
         $user = User::create([
-            'name'     => $request->name,
+            'name'     => 'Parent #' . Str::upper(Str::random(length: 7)),
             'phone'    => $request->phone,
-            'password' => Hash::make($request->password),
+            //'email'    => $request->email,
+            'password' => Hash::make($generatedPassword),
         ]);
 
-        $user->assignRole('parent_model');
-
+        $user->assignRole('parent_role');
         $user->parentProfile()->create([]);
         
         $token = $user->createToken('eschoolpay')->accessToken;
@@ -43,15 +50,14 @@ class AuthController extends Controller
     {
         $request->validate([
             'phone'    => 'required|string',
-            'password' => 'required|string',
         ]);
 
         $user = User::where('phone', $request->phone)->first();
 
-        if (! $user || ! Hash::check($request->password, $user->password)) {
+        if (! $user) {
             return response()->json([
-                'message' => 'Identifiants invalides'
-            ], 401);
+                'message' => 'Utilisateur introuvable'
+            ], 404);
         }
 
         $token = $user->createToken('eschoolpay')->accessToken;
